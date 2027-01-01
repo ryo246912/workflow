@@ -4,11 +4,15 @@
 
 ## アカウント設定
 
-OpenCode の `Models only` 権限の API キーを、Pullfrog のアカウント共通の Providers → OpenCode に登録する。リポジトリの GitHub Actions secret `OPENCODE_API_KEY` も利用できる。
+1. [OpenCode Console にログイン](https://opencode.ai/console/login)し、利用する workspace を選ぶ。アカウントメニューの **API keys → Create API key** で、Permissions を `Models only` にしてキーを発行する。
+2. [Pullfrog のアカウント設定](https://pullfrog.com/console/ryo246912)を開き、**Billing → Providers → BYOK → OpenCode → Set up** からキーを登録する。保存先はアカウント共通にする。
+3. GitHub にキーを保存する場合は、呼び出し元リポジトリの **Settings → Secrets and variables → Actions → New repository secret** に `OPENCODE_API_KEY` を登録し、共通 workflow に渡す。例: [dotfiles の Actions secrets](https://github.com/ryo246912/dotfiles/settings/secrets/actions)。共通 workflow を置く `workflow` リポジトリではなく、実行元に登録する。
 
-- OpenCode の無料モデルだけを使う場合は、BYOK と無料モデルを選択する。
-- Pullfrog Router の付与クレジットも使う場合は、OpenCode の接続を確認した後、Providers を Pullfrog Router、既定モデルを Efficient / DeepSeek Flash に設定する。リポジトリのモデル上書きがある場合は解除する。
-- 無料運用では支払い方法を追加せず、自動チャージを無効にし、残高を購入しない。OpenCode 側も有料プラン・残高購入・自動チャージを使わない。
+OpenCode の設定 URL は workspace ごとに異なるため、ログイン後に上記メニューへ進む。Pullfrog は次の各設定も同じアカウント設定ページにある。
+
+- OpenCode の無料モデルだけを使う場合は、[Pullfrog の設定](https://pullfrog.com/console/ryo246912)の **Billing → Providers** で BYOK、**Model** で無料モデルを選択する。
+- Pullfrog Router の付与クレジットも使う場合は、OpenCode の接続を確認した後、[Pullfrog の設定](https://pullfrog.com/console/ryo246912)の **Billing → Providers** を Pullfrog Router、**Model** を Efficient / DeepSeek Flash に設定する。同ページのリポジトリ一覧から対象を開き、Model の上書きがある場合は **Reset** で解除する。
+- 無料運用では、[Pullfrog の設定](https://pullfrog.com/console/ryo246912)の **Billing → Providers → Pullfrog Router** で自動チャージを無効にし、支払い方法の追加・残高購入をしない。[OpenCode Console](https://opencode.ai/console/login)でも、workspace の **Billing** で残高購入・自動チャージを使わず、**Go subscription** で有料プランに加入しない。
 
 Router 利用時は、最初の実行が console のモデルと残高を使う。残高不足で agent が失敗すると、再試行が OpenCode の無料モデルを使う。無料モデルにも利用上限があり、再試行も失敗した場合は workflow が失敗する。有料モデルへの再試行は行わない。
 

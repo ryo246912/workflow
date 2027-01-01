@@ -20,6 +20,8 @@ lockfile = true
 dir = '{{ get_env(name="LINT_TARGET_DIR", default=config_root) }}'
 
 [tasks."lint:ls"]
+# ツールと実行処理は共有し、命名・配置ルールは呼び出し側の .ls-lint.yml に置く。
+# 標準の命名ルールはない。共有 workflow は設定ファイルがないリポジトリでは実行しない。
 run = "ls-lint"
 
 [tasks."lint:json"]
