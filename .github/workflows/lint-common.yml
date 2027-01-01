@@ -1,0 +1,113 @@
+name: lint-common
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  # ツールのバージョンと各 lint の引数は、呼び出し側の mise.toml と lint:* タスクで定義する
+  lint:
+    if: ${{ ! endsWith(github.actor, '[bot]')}}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 5
+    steps:
+      # eBPF は VM runner が必要。checkout 前に登録し、全 lint とその後処理を監視する。
+      - name: Monitor CI runtime
+        uses: cicd-sensor/cicd-sensor-action@v0.0.42
+
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Get changed files
+        id: changed-files
+        uses: tj-actions/changed-files@v47.0.6
+        with:
+          files_yaml: |
+            json:
+              - "**/*.json"
+            yaml:
+              - "**/*.yaml"
+              - "**/*.yml"
+            md:
+              - "**/*.md"
+            toml:
+              - "**/*.toml"
+            actions:
+              - ".github/workflows/*"
+              - ".github/arbitre.yaml"
+              - ".github/arbitre.yml"
+            dockerfile:
+              - "**/Dockerfile*"
+              - "**/docker-compose*.yml"
+              - "**/docker-compose*.yaml"
+              - "**/compose*.yml"
+              - "**/compose*.yaml"
+            secret:
+              - "**/*"
+
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt"
+        env:
+          MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
+
+      - name: ls-lint (directory layout)
+        background: true
+        run: mise run lint:ls
+
+      - name: oxfmt (json)
+        if: steps.changed-files.outputs.json_any_changed == 'true'
+        background: true
+        run: mise run lint:json
+
+      - name: oxfmt (yaml)
+        if: steps.changed-files.outputs.yaml_any_changed == 'true'
+        background: true
+        run: mise run lint:yaml
+
+      - name: oxfmt (markdown)
+        if: steps.changed-files.outputs.md_any_changed == 'true'
+        background: true
+        run: mise run lint:md
+
+      - name: taplo (toml)
+        if: steps.changed-files.outputs.toml_any_changed == 'true'
+        background: true
+        run: mise run lint:toml
+
+      - name: arbitre
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
+        run: mise run lint:arbitre
+
+      - name: ghalint
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
+        run: mise run lint:ghalint
+        env:
+          GHALINT_LOG_COLOR: always
+
+      - name: zizmor
+        if: steps.changed-files.outputs.actions_any_changed == 'true'
+        background: true
+        run: mise run lint:zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: dockerfile-pin
+        if: steps.changed-files.outputs.dockerfile_any_changed == 'true'
+        background: true
+        run: mise run lint:dockerfile-pin
+
+      - name: secretlint
+        if: steps.changed-files.outputs.secret_any_changed == 'true'
+        background: true
+        run: mise run lint:secret
+
+      - name: wait for all lints
+        wait-all: true

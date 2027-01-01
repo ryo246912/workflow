@@ -8,6 +8,11 @@ workflows:
         - 'jdx/mise-action@v5.5.0'
     '.github/workflows/auto-author-assign.yml': []
     '.github/workflows/check.yml': []
+    '.github/workflows/lint-common.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'cicd-sensor/cicd-sensor-action@v0.0.42'
+        - 'jdx/mise-action@v5.5.0'
+        - 'tj-actions/changed-files@v47.0.6'
     '.github/workflows/lint-go.yml':
         - 'actions/checkout@v4.3.1'
         - 'actions/setup-go@v5.5.0'
@@ -54,6 +59,11 @@ dependencies:
         commit: 'sha1-d35c59abb061a4a6fb18e82ac0862c26744d6ab5'
         owner_id: 44036562
         repo_id: 192624594
+    'cicd-sensor/cicd-sensor-action@v0.0.42':
+        ref: 'v0.0.42'
+        commit: 'sha1-a3012dd223e148a4d941e5fe456d275c9127746c'
+        owner_id: 282334600
+        repo_id: 1231431279
     'cli/gh-extension-precompile@v2.1.0':
         ref: 'v2.1.0'
         commit: 'sha1-9e2237c30f869ad3bcaed6a4be2cd43564dd421b'
@@ -72,3 +82,8 @@ dependencies:
         commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
         owner_id: 216188
         repo_id: 738284564
+    'tj-actions/changed-files@v47.0.6':
+        ref: 'v47.0.6'
+        commit: 'sha1-9426d40962ed5378910ee2e21d5f8c6fcbf2dd96'
+        owner_id: 67116787
+        repo_id: 344672439
