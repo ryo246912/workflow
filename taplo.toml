@@ -1,0 +1,11 @@
+# taplo は .gitignore を読まないため、Git・ツールの作業領域とローカルの plan を除外する。
+exclude = ["**/.git/**", "**/.claude/worktrees/**", "**/.mise/locks/**", "plan/**"]
+
+# array_auto_expand: mise の [tools] のインラインテーブル内の配列が複数行に展開されないようにする。
+[formatting]
+align_entries       = true
+allowed_blank_lines = 1
+array_auto_collapse = false
+array_auto_expand   = false
+indent_string       = "    "
+reorder_keys        = true

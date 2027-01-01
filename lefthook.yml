@@ -1,0 +1,42 @@
+# mise.run が入れる ~/.local/bin を git hook 側で補い、mise 経由で lefthook を起動する。
+lefthook: PATH="$PATH:$HOME/.local/bin" mise exec -- lefthook
+
+output:
+  - meta
+  - summary
+  - failure
+  - execution_out
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: lint:toml
+      run: mise run lint:toml
+      glob: "*.toml"
+      fail_text: "Run: mise run fix:toml"
+    - name: lint:yaml
+      run: mise run lint:yaml
+      glob: "*.{yaml,yml}"
+      fail_text: "Run: mise run fix:yaml"
+    - name: lint:json
+      run: mise run lint:json
+      glob: "*.json"
+      fail_text: "Run: mise run fix:json"
+    - name: lint:md
+      run: mise run lint:md
+      glob: "*.md"
+      fail_text: "Run: mise run fix:md"
+    - name: lint:arbitre
+      run: mise run lint:arbitre
+      glob: ".github/workflows/*.{yaml,yml}"
+    - name: lint:ghalint
+      run: mise run lint:ghalint
+      glob: ".github/workflows/*.{yaml,yml}"
+    - name: lint:zizmor
+      run: mise run lint:zizmor
+      glob: ".github/workflows/*.{yaml,yml}"
+    - name: lint:action-pins
+      run: mise run lint:action-pins
+      glob: ".github/workflows/*"
+    - name: lint:secret
+      run: mise run lint:secret

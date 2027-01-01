@@ -8,5 +8,27 @@
   ],
   "constraints": {
     "ghActionsLock": "v0.5.1"
-  }
+  },
+  "customDatasources": {
+    "opencode-deepseek-flash-free": {
+      "defaultRegistryUrlTemplate": "https://models.dev/api.json",
+      "transformTemplates": [
+        "{ \"releases\": [ $each(opencode.models, function($v, $k) { $contains($k, /^deepseek-v[0-9.]+-flash-free$/) ? { \"version\": $replace($k, /^deepseek-v([0-9.]+)-flash-free$/, \"$1\"), \"releaseTimestamp\": $v.release_date } }) ], \"homepage\": \"https://opencode.ai/docs/zen\" }"
+      ],
+      "format": "json"
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Pullfrog の無料モデルを新しい version に上げる",
+      "managerFilePatterns": [".github/workflows/pullfrog.yml"],
+      "matchStrings": [
+        "model:\\s*(?:&free-model\\s+)?opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"
+      ],
+      "depNameTemplate": "opencode/deepseek-flash-free",
+      "datasourceTemplate": "custom.opencode-deepseek-flash-free",
+      "versioningTemplate": "loose"
+    }
+  ]
 }

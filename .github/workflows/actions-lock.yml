@@ -12,22 +12,44 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      # renovate: datasource=github-releases depName=github/gh-actions-lock
-      - name: Install gh actions-lock
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh extension install github/gh-actions-lock --pin v0.5.1
+      # actions/checkout は呼び出し側を取得するため、ツール定義は同じコミットのこのリポジトリから取る。
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared-workflow
+          persist-credentials: false
+
+      # 呼び出し側の mise.toml やタスクが混ざらないよう、検査対象の外へ移す。
+      - name: Set up shared tool definitions
+        run: |
+          mv .shared-workflow "$RUNNER_TEMP/shared-workflow"
+          {
+            echo "SHARED_DIR=$RUNNER_TEMP/shared-workflow"
+            echo "MISE_TRUSTED_CONFIG_PATHS=$RUNNER_TEMP/shared-workflow"
+            echo "LINT_TARGET_DIR=$GITHUB_WORKSPACE"
+          } >> "$GITHUB_ENV"
+
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          working_directory: ${{ runner.temp }}/shared-workflow
+          install_args: "github:github/gh-actions-lock"
+      - name: Resolve gh-actions-lock
+        run: |
+          bin=$(mise -C "$SHARED_DIR" which gh-actions-lock)
+          echo "GH_ACTIONS_LOCK=$bin" >> "$GITHUB_ENV"
       - name: Verify lockfile and reference policy
         env:
           GH_TOKEN: ${{ github.token }}
         shell: python
         run: |
           import json
+          import os
           import subprocess
           import sys
 
           result = subprocess.run(
-              ["gh", "actions-lock", "--verify", "--json=valid,findings"],
+              [os.environ["GH_ACTIONS_LOCK"], "--verify", "--json=valid,findings"],
               capture_output=True, text=True,
           )
           sys.stderr.write(result.stderr)
@@ -38,5 +60,5 @@ jobs:
               if finding["category"] in {"sha-as-ref", "stale-workflow"}:
                   failed = True
           if failed:
-              print("::error::Use action version tags in steps and run gh actions-lock; commit the updated workflows and actions.lock.")
+              print("::error::Use action version tags in steps and run gh-actions-lock; commit the updated workflows and actions.lock.")
           sys.exit(1 if failed else 0)
