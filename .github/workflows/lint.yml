@@ -1,4 +1,4 @@
-name: lint-common
+name: lint
 on:
   workflow_call:
 
