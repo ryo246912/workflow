@@ -1,4 +1,4 @@
-name: pullfrog-agent
+name: pullfrog
 on:
   workflow_call:
     inputs:

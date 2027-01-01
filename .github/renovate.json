@@ -27,7 +27,7 @@
       "customType": "regex",
       "description": "Pullfrog の無料モデルを新しい version に上げる",
       "managerFilePatterns": [
-        ".github/workflows/pullfrog-agent.yml"
+        ".github/workflows/pullfrog.yml"
       ],
       "matchStrings": [
         "model:\\s*opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"
