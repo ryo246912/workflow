@@ -50,6 +50,19 @@ jobs:
                 if (error.status !== 404) throw error;
               }
             } else {
+              // 後続のリリース済みコミットより古い push に、新しい番号を付けない。
+              if (stableTags.length > 0) {
+                const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
+                  ...repo, basehead: `${stableTags[0].commit.sha}...${sha}`,
+                });
+                if (comparison.status === 'behind' || comparison.status === 'identical') {
+                  core.info(`Skip ${sha}: ${stableTags[0].name} already covers this commit`);
+                  return;
+                }
+                if (comparison.status !== 'ahead') {
+                  throw new Error('Release history has diverged; refusing to publish automatically');
+                }
+              }
               const pulls = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, {
                 ...repo, commit_sha: sha, per_page: 100,
               });
@@ -69,4 +82,7 @@ jobs:
               target_commitish: sha,
               name: tagName,
               generate_release_notes: true,
+              // 古いタグの Release だけを復旧しても、Latest は巻き戻さない。
+              make_latest: stableTags.some(tag => tag.name === tagName)
+                && tagName !== stableTags[0].name ? 'false' : 'true',
             });
