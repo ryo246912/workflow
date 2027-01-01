@@ -70,6 +70,7 @@ jobs:
             echo "SHARED_DIR=$RUNNER_TEMP/shared-workflow"
             echo "MISE_TRUSTED_CONFIG_PATHS=$RUNNER_TEMP/shared-workflow"
             echo "LINT_TARGET_DIR=$GITHUB_WORKSPACE"
+            echo "MISE_TASK_RUN_AUTO_INSTALL=false"
           } >> "$GITHUB_ENV"
 
       - uses: jdx/mise-action@v5.5.0

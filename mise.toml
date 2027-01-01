@@ -23,10 +23,10 @@ dir = '{{ get_env(name="LINT_TARGET_DIR", default=config_root) }}'
 run = "ls-lint"
 
 [tasks."lint:json"]
-run = "oxfmt --disable-nested-config --check '**/*.json'"
+run = "oxfmt --disable-nested-config --check '**/*.json' '!**/.mise/locks/**'"
 
 [tasks."lint:yaml"]
-run = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}'"
+run = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}' '!**/.mise/locks/**'"
 
 [tasks."lint:md"]
 run = "oxfmt --disable-nested-config --check '**/*.md'"
@@ -42,7 +42,7 @@ run = "ghalint run"
 
 [tasks."lint:zizmor"]
 run = '''
-if [ -f zizmor.yml ] || [ -f .github/zizmor.yml ]; then
+if ls zizmor.yml zizmor.yaml .github/zizmor.yml .github/zizmor.yaml 2>/dev/null | grep -q .; then
   zizmor --pedantic --min-severity=low .github/workflows
 else
   zizmor --config "{{ config_root }}/zizmor.yml" --pedantic --min-severity=low .github/workflows

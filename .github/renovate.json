@@ -23,7 +23,9 @@
       "customType": "regex",
       "description": "Pullfrog の無料モデルを新しい version に上げる",
       "managerFilePatterns": [".github/workflows/pullfrog.yml"],
-      "matchStrings": ["model:\\s*(?:&free-model\\s+)?opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"],
+      "matchStrings": [
+        "model:\\s*(?:&free-model\\s+)?opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"
+      ],
       "depNameTemplate": "opencode/deepseek-flash-free",
       "datasourceTemplate": "custom.opencode-deepseek-flash-free",
       "versioningTemplate": "loose"

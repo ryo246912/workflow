@@ -35,7 +35,9 @@ jobs:
           working_directory: ${{ runner.temp }}/shared-workflow
           install_args: "github:github/gh-actions-lock"
       - name: Resolve gh-actions-lock
-        run: echo "GH_ACTIONS_LOCK=$(mise -C "$SHARED_DIR" which gh-actions-lock)" >> "$GITHUB_ENV"
+        run: |
+          bin=$(mise -C "$SHARED_DIR" which gh-actions-lock)
+          echo "GH_ACTIONS_LOCK=$bin" >> "$GITHUB_ENV"
       - name: Verify lockfile and reference policy
         env:
           GH_TOKEN: ${{ github.token }}
