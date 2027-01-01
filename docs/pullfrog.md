@@ -6,7 +6,12 @@
 
 1. [OpenCode Console にログイン](https://opencode.ai/console/login)し、利用する workspace を選ぶ。アカウントメニューの **API keys → Create API key** で、Permissions を `Models only` にしてキーを発行する。
 2. [Pullfrog のアカウント設定](https://pullfrog.com/console/ryo246912)を開き、**Billing → Providers → BYOK → OpenCode → Set up** からキーを登録する。保存先はアカウント共通にする。
-3. GitHub にキーを保存する場合は、呼び出し元リポジトリの **Settings → Secrets and variables → Actions → New repository secret** に `OPENCODE_API_KEY` を登録し、共通 workflow に渡す。例: [dotfiles の Actions secrets](https://github.com/ryo246912/dotfiles/settings/secrets/actions)。共通 workflow を置く `workflow` リポジトリではなく、実行元に登録する。
+3. GitHub にキーを保存する場合は、呼び出し元リポジトリの **Settings → Secrets and variables → Actions → New repository secret** に `OPENCODE_API_KEY` を登録し、呼び出し元の job の `secrets:` で共通 workflow に渡す (自動では渡らない)。例: [dotfiles の Actions secrets](https://github.com/ryo246912/dotfiles/settings/secrets/actions)。共通 workflow を置く `workflow` リポジトリではなく、実行元に登録する。
+
+   ```yaml
+   secrets:
+     OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+   ```
 
 OpenCode の設定 URL は workspace ごとに異なるため、ログイン後に上記メニューへ進む。Pullfrog は次の各設定も同じアカウント設定ページにある。
 
