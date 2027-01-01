@@ -1,0 +1,4 @@
+{
+  "extends": ["github>ryo246912/renovate-config"],
+  "packageRules": [{"matchManagers": ["github-actions"], "pinDigests": false}]
+}

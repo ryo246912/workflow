@@ -1,0 +1,42 @@
+name: Actions lockfile
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  actions-lock:
+    name: Actions lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # renovate: datasource=github-releases depName=github/gh-actions-lock
+      - name: Install gh actions-lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+      - name: Verify lockfile and reference policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json
+          import subprocess
+          import sys
+
+          result = subprocess.run(
+              ["gh", "actions-lock", "--verify", "--json=valid,findings"],
+              capture_output=True, text=True,
+          )
+          sys.stderr.write(result.stderr)
+          report = json.loads(result.stdout)
+          failed = result.returncode != 0 or not report["valid"]
+          for finding in report["findings"]:
+              print(f"{finding['severity']}: {finding['workflow']}: [{finding['category']}] {finding['detail']}")
+              if finding["category"] in {"sha-as-ref", "stale-workflow"}:
+                  failed = True
+          if failed:
+              print("::error::Use action version tags in steps and run gh actions-lock; commit the updated workflows and actions.lock.")
+          sys.exit(1 if failed else 0)
