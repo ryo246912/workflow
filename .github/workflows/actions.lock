@@ -24,6 +24,8 @@ workflows:
     '.github/workflows/release-go-extension.yml':
         - 'actions/checkout@v7.0.1'
         - 'cli/gh-extension-precompile@v2.2.0'
+    '.github/workflows/release-patch.yml': []
+    '.github/workflows/release.yml': []
 dependencies:
     'actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32':
         ref: 'v4.1.0'
