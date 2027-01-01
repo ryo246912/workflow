@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/actions-lock.yml':
         - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.5.0'
+        - 'jdx/mise-action@v5.8.0'
     '.github/workflows/auto-author-assign.yml': []
     '.github/workflows/check.yml': []
     '.github/workflows/lint-go.yml':
@@ -15,7 +15,7 @@ workflows:
     '.github/workflows/lint.yml':
         - 'actions/checkout@v7.0.1'
         - 'cicd-sensor/cicd-sensor-action@v0.0.42'
-        - 'jdx/mise-action@v5.5.0'
+        - 'jdx/mise-action@v5.8.0'
         - 'tj-actions/changed-files@v47.0.6'
     '.github/workflows/pullfrog.yml':
         - 'actions/checkout@v7.0.1'
@@ -70,9 +70,9 @@ dependencies:
         commit: 'sha1-7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6'
         owner_id: 35628013
         repo_id: 232539879
-    'jdx/mise-action@v5.5.0':
-        ref: 'v5.5.0'
-        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+    'jdx/mise-action@v5.8.0':
+        ref: 'v5.8.0'
+        commit: 'sha1-52c224d3fd1306f28093070a2459b5ad26d3fcf7'
         owner_id: 216188
         repo_id: 738284564
     'pullfrog/pullfrog@v0.1.98':

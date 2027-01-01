@@ -30,7 +30,7 @@ jobs:
             echo "LINT_TARGET_DIR=$GITHUB_WORKSPACE"
           } >> "$GITHUB_ENV"
 
-      - uses: jdx/mise-action@v5.5.0
+      - uses: jdx/mise-action@v5.8.0
         with:
           working_directory: ${{ runner.temp }}/shared-workflow
           install_args: "github:github/gh-actions-lock"
