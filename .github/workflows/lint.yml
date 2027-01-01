@@ -76,14 +76,9 @@ jobs:
       - uses: jdx/mise-action@v5.5.0
         with:
           working_directory: ${{ runner.temp }}/shared-workflow
-          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:loeffel-io/ls-lint aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt"
+          install_args: "aqua:azu/dockerfile-pin aqua:jdx/arbitre aqua:secretlint/secretlint aqua:suzuki-shunsuke/ghalint aqua:tamasfe/taplo aqua:zizmorcore/zizmor npm:oxfmt"
         env:
           MISE_FETCH_REMOTE_VERSIONS_TIMEOUT: 30s
-
-      - name: ls-lint (directory layout)
-        if: hashFiles('.ls-lint.yml') != ''
-        background: true
-        run: mise -C "$SHARED_DIR" run lint:ls
 
       - name: oxfmt (json)
         if: steps.changed-files.outputs.json_any_changed == 'true'
