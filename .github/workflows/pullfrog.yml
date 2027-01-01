@@ -46,6 +46,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: shared-pullfrog-${{ github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   pullfrog:
     timeout-minutes: 30
