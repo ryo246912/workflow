@@ -5,6 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/actions-lock.yml':
         - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.5.0'
     '.github/workflows/auto-author-assign.yml': []
     '.github/workflows/check.yml': []
     '.github/workflows/lint-go.yml':
@@ -66,3 +67,8 @@ dependencies:
         commit: 'sha1-4afd733a84b1f43292c63897423277bb7f4313a9'
         owner_id: 35628013
         repo_id: 232539879
+    'jdx/mise-action@v5.5.0':
+        ref: 'v5.5.0'
+        commit: 'sha1-7e2b3c3d1450331892809a84e22e30e3f52c1e92'
+        owner_id: 216188
+        repo_id: 738284564
