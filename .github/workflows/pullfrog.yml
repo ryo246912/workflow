@@ -60,8 +60,9 @@ jobs:
         uses: pullfrog/pullfrog@v0.1.98
         with: &agent-with
           prompt: ${{ inputs.prompt }}
-          # Router 残高なし・キーなしでも動く OpenCode Zen の無料モデル
-          model: opencode/deepseek-v4.1-flash-free
+          # BYOK の既定候補。Router 利用時は console 側のモデルが優先される。
+          # 無料モデルも OPENCODE_API_KEY を登録して利用する。
+          model: &free-model opencode/deepseek-v4.1-flash-free
         env: &agent-env
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -77,14 +78,18 @@ jobs:
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
 
-  # 無料モデルの上限は IP ごとの日次リクエスト数で、GitHub-hosted runner の IP は共有のため、
-  # 最初から 429 になることがある。同じ job では IP が変わらないので、別の runner で 1 回だけやり直す。
+  # agent が失敗したら OpenCode の無料モデルで 1 回だけ再試行する。
+  # model input だけでは Router の設定に上書きされるため、環境変数で明示的に迂回する。
+  # エラー種別の出力がないため、残高不足以外の agent 失敗も再試行対象になる。
+  # job の timeout やキャンセルなど、agent の失敗結果が得られない場合は再試行しない。
   retry:
     needs: pullfrog
     if: needs.pullfrog.outputs.agent-outcome == 'failure'
     timeout-minutes: 30
     runs-on: ubuntu-26.04
     permissions: *permissions
+    env:
+      PULLFROG_MODEL: *free-model
     steps:
       - name: Monitor CI runtime
         uses: cicd-sensor/cicd-sensor-action@v0.0.42

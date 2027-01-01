@@ -30,7 +30,7 @@
         ".github/workflows/pullfrog.yml"
       ],
       "matchStrings": [
-        "model:\\s*opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"
+        "model:\\s*(?:&free-model\\s+)?opencode/deepseek-v(?<currentValue>[0-9.]+)-flash-free"
       ],
       "depNameTemplate": "opencode/deepseek-flash-free",
       "datasourceTemplate": "custom.opencode-deepseek-flash-free",
