@@ -1,5 +1,69 @@
-[tools]
-"github:github/gh-actions-lock" = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
-
+# 共有ワークフローが使うツールと lint タスク。呼び出し側の mise.toml は読まない。
 [settings]
+# 同梱レジストリにない arbitre を公式 aqua レジストリから解決する。
+aqua.registries = ["https://github.com/aquaproj/aqua-registry"]
 lockfile = true
+
+[tools]
+"aqua:azu/dockerfile-pin" = "1.7.0"
+"aqua:jdx/arbitre" = "3.2.0"
+"aqua:loeffel-io/ls-lint" = "2.3.2"
+"aqua:secretlint/secretlint" = "15.4.0"
+"aqua:suzuki-shunsuke/ghalint" = "1.6.0"
+"aqua:tamasfe/taplo" = "0.10.0"
+"aqua:zizmorcore/zizmor" = "1.33.1"
+"github:github/gh-actions-lock" = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
+"npm:oxfmt" = "0.84.0"
+
+[task_config]
+# 検査対象は呼び出し側の checkout。未指定ならこのリポジトリを検査する。
+dir = '{{ get_env(name="LINT_TARGET_DIR", default=config_root) }}'
+
+[tasks."lint:ls"]
+run = "ls-lint"
+
+[tasks."lint:json"]
+run = "oxfmt --disable-nested-config --check '**/*.json'"
+
+[tasks."lint:yaml"]
+run = "oxfmt --disable-nested-config --check '**/*.{yaml,yml}'"
+
+[tasks."lint:md"]
+run = "oxfmt --disable-nested-config --check '**/*.md'"
+
+[tasks."lint:toml"]
+run = "taplo format --check"
+
+[tasks."lint:arbitre"]
+run = "arbitre --profile correctness --ignore 'SC2016:'"
+
+[tasks."lint:ghalint"]
+run = "ghalint run"
+
+[tasks."lint:zizmor"]
+run = '''
+if [ -f zizmor.yml ] || [ -f .github/zizmor.yml ]; then
+  zizmor --pedantic --min-severity=low .github/workflows
+else
+  zizmor --config "{{ config_root }}/zizmor.yml" --pedantic --min-severity=low .github/workflows
+fi
+'''
+
+[tasks."lint:dockerfile-pin"]
+run = '''
+set -f
+args=""
+for image in ${DOCKERFILE_PIN_IGNORE_IMAGES:-}; do
+  args="$args --ignore-images $image"
+done
+dockerfile-pin check $args
+'''
+
+[tasks."lint:secret"]
+run = '''
+if ls .secretlintrc* >/dev/null 2>&1; then
+  secretlint '**/*'
+else
+  secretlint --secretlintrc "{{ config_root }}/.secretlintrc.json" '**/*'
+fi
+'''
