@@ -51,7 +51,7 @@ jobs:
         env:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
       - name: Release
-        uses: cli/gh-extension-precompile@v2.1.0
+        uses: cli/gh-extension-precompile@v2.2.0
         with:
           go_build_options: ${{ inputs.go-build-options }}
           go_version_file: go.mod
