@@ -15,7 +15,7 @@ experimental = true
 "aqua:tamasfe/taplo"            = "0.10.0"
 "aqua:zizmorcore/zizmor"        = "1.33.1"
 "github:github/gh-actions-lock" = { version = "0.5.1", bin = "gh-actions-lock", format = "raw" }
-"npm:oxfmt"                     = "0.84.0"
+"npm:oxfmt"                     = "0.85.0"
 
 [hooks]
 # CI では lefthook を導入しないため何もしない。
