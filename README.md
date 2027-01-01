@@ -1,16 +1,12 @@
-# Shared GitHub Actions workflows
+# 共有 GitHub Actions ワークフロー
 
-Reusable workflows for ryo246912 repositories:
+ryo246912 のリポジトリで使う再利用可能ワークフローです。フルコミット SHA を指定して呼び出してください。イベントトリガー、concurrency、必要な権限は、呼び出し側でそれぞれ定義します。権限は呼び出すワークフローに必要なものだけを付与し、secrets は継承しないでください。
 
-- `actions-lock.yml`: verifies lockfile integrity and upstream provenance, rejects step-level SHA references and stale workflow records. Runs for all changes, including deleted lockfiles and local action changes. Uses only `contents: read` and the caller's GitHub token.
-- `auto-author-assign.yml`: assigns new/reopened issues and pull requests to their authors, preserving existing assignees and the existing bot-PR exclusion.
-- `lint-go.yml`: runs golangci-lint and checks `go mod tidy`.
-- `release-go-extension.yml`: preserves commit-message version selection and gh-extension-precompile, with `draft-release` and `go-build-options` inputs.
+Action のステップはバージョンタグで指定し、直接・間接の依存は `.github/workflows/actions.lock` で固定します。オンラインで完全に検証するには `gh actions-lock --verify` を使います。`jobs.<id>.uses` の SHA 参照は意図したものです（再利用可能ワークフローの呼び出しは Action の lockfile の対象外です）。
 
-Call workflows at a full commit SHA. Keep event triggers, concurrency and required permissions in each caller. Grant only the permissions required by the called workflow. Do not inherit secrets for these workflows.
+Action の参照を変更したときの手順は次のとおりです。
 
-Action steps use version tags; `.github/workflows/actions.lock` pins direct and transitive dependencies. After changing action references, run `gh actions-lock` (CLI v0.5.1) and commit its output. Use `gh actions-lock --verify` for the full online check. SHA references at `jobs.<id>.uses` are intentional: reusable workflow calls are not covered by action lockfiles.
+1. `gh actions-lock`（CLI v0.5.1）を実行する
+2. 出力をコミットする
 
-The checker runs against the caller checkout. It does not execute caller scripts. It fails on malformed CLI output and does not write fixes in CI. Container image warnings are reported without failing this reference policy. Private cross-repository actions require a separate authentication design and are not supported by the default GitHub token.
-
-This repository's own workflows and lockfile must be updated together. Publish changes before updating caller SHAs. Review release workflow updates carefully because callers grant `contents: write`.
+このリポジトリ自体のワークフローと lockfile は、必ず一緒に更新してください。呼び出し側の SHA を更新するのは、変更を公開した後です。呼び出し側が `contents: write` を付与するため、リリース用ワークフローの更新は慎重にレビューしてください。
