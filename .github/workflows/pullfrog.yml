@@ -1,5 +1,16 @@
 name: pullfrog
+run-name: ${{ inputs.name || github.workflow }}
 on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        type: string
+        description: Agent prompt
+        required: false
+      name:
+        type: string
+        description: Run name
+        required: false
   workflow_call:
     inputs:
       prompt:
@@ -34,6 +45,10 @@ on:
         required: false
 
 permissions: {}
+
+concurrency:
+  group: shared-pullfrog-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   pullfrog:
